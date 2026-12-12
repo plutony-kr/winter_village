@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>관리자 · 겨울마을</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .banner > img { object-position: center 65%; }
+    .login { max-width: 420px; margin: 0 auto; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs .btn[aria-selected="true"] { background: var(--night); color: #fff; border-color: var(--night); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .toolbar label { flex: 1 1 180px; }
+    .list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
+    .item { display: flex; flex-direction: column; gap: 8px; }
+    .head { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: center; }
+    .tag { font-size: .8rem; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: #e6f4ec; color: var(--ok); }
+    .tag.off { background: #eeecf3; color: var(--muted); }
+    .item p { white-space: pre-wrap; }
+    .reply { background: #f0edf7; border-radius: 10px; padding: 10px 14px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">❄ 겨울마을</a>
+      <nav aria-label="주 메뉴">
+        <a href="index.html">메인으로</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="banner">
+    <img src="images/admin.jpg" alt="관리자 팻말과 예약 장부가 놓인 산장 접수대">
+    <div class="wrap">
+      <h1>관리자</h1>
+      <p>예약, 방명록, 설정을 관리합니다.</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <p id="message" class="msg" role="alert" hidden style="margin-top: 24px"></p>
+
+    <section id="loginView" hidden>
+      <form id="loginForm" class="panel login" novalidate>
+        <label class="field">비밀번호<input type="password" id="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary" type="submit" id="loginButton">로그인</button>
+      </form>
+    </section>
+
+    <div id="adminView" hidden>
+      <section class="actions" style="justify-content: space-between">
+        <div class="tabs" role="tablist">
+          <button type="button" class="btn btn-line" role="tab" data-tab="reservations" aria-selected="true">예약</button>
+          <button type="button" class="btn btn-line" role="tab" data-tab="guestbook" aria-selected="false">방명록</button>
+          <button type="button" class="btn btn-line" role="tab" data-tab="settings" aria-selected="false">설정</button>
+        </div>
+        <button type="button" class="btn btn-line btn-sm" id="logout">로그아웃</button>
+      </section>
+
+      <section data-panel="reservations">
+        <div class="toolbar">
+          <label class="field">숙소
+            <select id="filterLodging">
+              <option value="">전체</option>
+              <option value="pension">눈 쌓인 산 속 펜션</option>
+              <option value="cabin">노을 오두막 스테이</option>
+              <option value="glamping">숲 글램핑</option>
+            </select>
+          </label>
+          <label class="field">머무는 날짜<input type="date" id="filterDate"></label>
+        </div>
+        <ul id="reservationList" class="list"></ul>
+      </section>
+
+      <section data-panel="guestbook" hidden>
+        <ul id="entryList" class="list"></ul>
+      </section>
+
+      <section data-panel="settings" hidden>
+        <form id="settingsForm" class="panel" novalidate>
+          <label class="check"><input type="checkbox" id="bookingOpen"> 예약 접수 받기</label>
+          <div id="maxFields" class="stack"></div>
+          <button class="btn btn-primary" type="submit" id="saveButton">저장</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap"><span>겨울마을은 가상의 마을입니다.</span></div>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script>
+    const API = 'api/admin.php';
+    const $ = (id) => document.getElementById(id);
+    let reservations = [];
+    let tab = 'reservations';
+
+    function show(loggedIn) {
+      $('loginView').hidden = loggedIn;
+      $('adminView').hidden = !loggedIn;
+      if (!loggedIn) {
+        reservations = [];
+        $('reservationList').replaceChildren();
+        $('entryList').replaceChildren();
+      }
+    }
+
+    function report(error) {
+      if (error.status === 401) show(false);
+      showMessage($('message'), error.message, 'error');
+    }
+
+    /** 관리 작업을 실행하고 목록을 다시 불러온다. */
+    async function run(body, done) {
+      try {
+        await api(API, body);
+        showMessage($('message'), done, 'ok');
+      } catch (e) {
+        report(e);
+      }
+      await load();
+    }
+
+    const tag = (text, on) => el('span', { className: on ? 'tag' : 'tag off', textContent: text });
+
+    function renderReservations() {
+      const lodging = $('filterLodging').value;
+      const date = $('filterDate').value;
+      const rows = reservations.filter((r) =>
+        (!lodging || r.lodging === lodging) && (!date || (r.check_in <= date && date < r.check_out)));
+
+      $('reservationList').replaceChildren(...rows.map((r) => el('li', { className: 'panel item' },
+        el('div', { className: 'head' },
+          el('strong', { textContent: r.lodging_name }),
+          tag(r.status === 'confirmed' ? '확정' : '취소', r.status === 'confirmed')),
+        el('p', { textContent: `${formatDate(r.check_in)} ~ ${formatDate(r.check_out)} · ${r.guests}명` }),
+        el('p', {},
+          `${r.name} · `,
+          el('a', { href: `tel:${r.phone}`, textContent: r.phone }),
+          ` · 예약번호 ${r.code}`),
+        r.status === 'confirmed' && el('div', { className: 'actions' },
+          confirmButton('예약 취소', '한 번 더 누르면 취소', 'btn btn-danger btn-sm',
+            () => run({ action: 'cancel_reservation', id: r.id }, '예약을 취소했습니다.'))))));
+
+      if (!rows.length) $('reservationList').append(el('li', { className: 'empty', textContent: '예약이 없습니다.' }));
+    }
+
+    function entryItem(e) {
+      const regenerate = el('button', { type: 'button', className: 'btn btn-line btn-sm', textContent: '답글 다시 만들기' });
+      regenerate.addEventListener('click', () => {
+        regenerate.disabled = true;
+        regenerate.textContent = '만드는 중…';
+        run({ action: 'regenerate', id: e.id }, '답글을 새로 만들었습니다.');
+      });
+      const toggle = el('button', {
+        type: 'button', className: 'btn btn-line btn-sm', textContent: e.is_hidden ? '다시 보이기' : '숨기기',
+      });
+      toggle.addEventListener('click', () => run(
+        { action: 'set_hidden', id: e.id, hidden: !e.is_hidden },
+        e.is_hidden ? '글을 다시 보이게 했습니다.' : '글을 숨겼습니다.'));
+
+      return el('li', { className: 'panel item' },
+        el('div', { className: 'head' },
+          el('strong', { textContent: e.nickname }),
+          el('span', { className: 'small muted', textContent: e.created_at }),
+          tag(e.is_hidden ? '숨김' : '공개', !e.is_hidden)),
+        el('p', { textContent: e.message }),
+        el('div', { className: 'reply' },
+          el('p', { textContent: e.ai_reply || '(답글 없음)' }),
+          e.ai_model && el('p', { className: 'small muted', textContent: e.ai_model })),
+        el('div', { className: 'actions' }, regenerate, toggle,
+          confirmButton('삭제', '한 번 더 누르면 삭제', 'btn btn-danger btn-sm',
+            () => run({ action: 'delete_entry', id: e.id }, '글을 삭제했습니다.'))));
+    }
+
+    function renderSettings(data) {
+      $('bookingOpen').checked = data.booking_open;
+      $('maxFields').replaceChildren(...Object.entries(data.lodgings).map(([id, l]) => {
+        const input = el('input', { type: 'number', min: 1, max: 20, value: l.max_guests });
+        input.dataset.lodging = id;
+        return el('label', { className: 'field' }, `${l.name} 최대 인원`, input);
+      }));
+    }
+
+    async function load() {
+      try {
+        const data = await api(`${API}?action=${tab}`);
+        if (tab === 'reservations') {
+          reservations = data.reservations;
+          renderReservations();
+        } else if (tab === 'guestbook') {
+          $('entryList').replaceChildren(...data.entries.map(entryItem));
+          if (!data.entries.length) $('entryList').append(el('li', { className: 'empty', textContent: '글이 없습니다.' }));
+        } else {
+          renderSettings(data);
+        }
+      } catch (e) {
+        report(e);
+      }
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => {
+      tab = button.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b === button));
+      document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab; });
+      showMessage($('message'), '');
+      load();
+    }));
+
+    $('filterLodging').addEventListener('change', renderReservations);
+    $('filterDate').addEventListener('change', renderReservations);
+
+    $('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!$('password').value) return showMessage($('message'), '비밀번호를 입력해 주세요.', 'error');
+      $('loginButton').disabled = true;
+      try {
+        await api(API, { action: 'login', password: $('password').value });
+        $('password').value = '';
+        showMessage($('message'), '');
+        show(true);
+        load();
+      } catch (e) {
+        showMessage($('message'), e.message, 'error');
+      } finally {
+        $('loginButton').disabled = false;
+      }
+    });
+
+    $('logout').addEventListener('click', async () => {
+      try {
+        await api(API, { action: 'logout' });
+        show(false);
+        showMessage($('message'), '로그아웃했습니다.', 'ok');
+      } catch (e) {
+        report(e);
+      }
+    });
+
+    $('settingsForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const max = {};
+      document.querySelectorAll('#maxFields input').forEach((i) => { max[i.dataset.lodging] = Number(i.value); });
+      run({ action: 'save_settings', booking_open: $('bookingOpen').checked, max_guests: max }, '설정을 저장했습니다.');
+    });
+
+    async function start() {
+      try {
+        const { logged_in } = await api(`${API}?action=me`);
+        show(logged_in);
+        if (logged_in) load();
+      } catch (e) {
+        show(false);
+        showMessage($('message'), e.message, 'error');
+      }
+    }
+    start();
+  </script>
+</body>
+</html>

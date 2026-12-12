@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>방명록 · 겨울마을</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .banner > img { object-position: center 60%; }
+    #entries { display: flex; flex-direction: column; gap: 16px; list-style: none; }
+    .meta { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; align-items: baseline; }
+    .message, .reply p { white-space: pre-wrap; }
+    .reply { margin-top: 14px; padding: 12px 16px; background: var(--night); color: #fff; border-radius: 4px 16px 16px 16px; }
+    .reply b { display: block; font-size: .82rem; color: #ffcb9e; }
+    .counter { align-self: flex-end; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">❄ 겨울마을</a>
+      <nav aria-label="주 메뉴">
+        <a href="index.html#stays">숙소</a>
+        <a href="reserve.html">예약</a>
+        <a href="guestbook.html" aria-current="page">방명록</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="banner">
+    <img src="images/guestbook.jpg" alt="벽난로 앞 나무 탁자에 펼쳐진 방명록과 코코아">
+    <div class="wrap">
+      <h1>방명록</h1>
+      <p>글을 남기면 AI 안내원 윈터가 답해 드립니다.</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section>
+      <h2>글 남기기</h2>
+      <form id="form" class="panel" novalidate>
+        <label class="field">닉네임<input type="text" id="nickname" maxlength="20" required></label>
+        <label class="field">내용<textarea id="message" maxlength="500" required></textarea></label>
+        <span class="counter small muted" id="counter">0 / 500</span>
+        <p class="msg small">남긴 글은 답글을 만들기 위해 외부 AI 서비스로 전송되고, 누구나 볼 수 있습니다. 개인정보는 적지 마세요.</p>
+        <p id="formMessage" class="msg" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit" id="submit">남기기</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>남겨진 이야기</h2>
+      <p id="listMessage" class="msg" role="alert" hidden></p>
+      <ul id="entries" aria-live="polite"></ul>
+      <p id="empty" class="empty" hidden>아직 글이 없습니다. 첫 이야기를 남겨 주세요.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>겨울마을은 가상의 마을입니다.</span>
+      <a href="admin.html">관리자</a>
+    </div>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script>
+    const API = 'api/guestbook.php';
+    const $ = (id) => document.getElementById(id);
+
+    function replyBox(entry, waiting) {
+      const text =
+        entry.reply ? entry.reply
+        : waiting ? '윈터가 답을 쓰는 중이에요…'
+        : entry.reply_status === 'failed' ? '윈터가 잠시 자리를 비웠어요.'
+        : '윈터의 답글을 기다리고 있어요.';
+      return el('div', { className: 'reply' },
+        el('b', { textContent: '❄ 윈터' }),
+        el('p', { textContent: text }));
+    }
+
+    function card(entry, waiting) {
+      const node = el('li', { className: 'panel' },
+        el('div', { className: 'meta' },
+          el('strong', { textContent: entry.nickname }),
+          el('span', { className: 'small muted', textContent: entry.created_at })),
+        el('p', { className: 'message', textContent: entry.message }),
+        replyBox(entry, waiting));
+      node.dataset.id = entry.id;
+      return node;
+    }
+
+    function replaceCard(entry) {
+      const old = document.querySelector(`#entries li[data-id="${entry.id}"]`);
+      if (old) old.replaceWith(card(entry));
+    }
+
+    async function loadList() {
+      try {
+        const { entries } = await api(API);
+        showMessage($('listMessage'), '');
+        $('entries').replaceChildren(...entries.map((e) => card(e)));
+        $('empty').hidden = entries.length > 0;
+      } catch (e) {
+        showMessage($('listMessage'), e.message, 'error');
+      }
+    }
+
+    async function askReply(entry) {
+      try {
+        const data = await api(API, { action: 'reply', id: entry.id });
+        replaceCard(data.entry);
+      } catch (e) {
+        replaceCard(entry); // 글은 저장되어 있으므로 "쓰는 중" 표시만 거둔다
+      }
+    }
+
+    $('message').addEventListener('input', () => {
+      $('counter').textContent = `${[...$('message').value].length} / 500`;
+    });
+
+    $('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const nickname = $('nickname').value.trim();
+      const message = $('message').value.trim();
+      const problem = !nickname ? '닉네임을 입력해 주세요.' : !message ? '내용을 입력해 주세요.' : '';
+      showMessage($('formMessage'), problem, 'error');
+      if (problem) return;
+
+      $('submit').disabled = true;
+      try {
+        const { entry } = await api(API, { action: 'create', nickname, message });
+        $('message').value = '';
+        $('counter').textContent = '0 / 500';
+        $('empty').hidden = true;
+        $('entries').prepend(card(entry, true));
+        showMessage($('formMessage'), '글을 남겼습니다.', 'ok');
+        askReply(entry);
+      } catch (e) {
+        showMessage($('formMessage'), e.message, 'error');
+      } finally {
+        $('submit').disabled = false;
+      }
+    });
+
+    loadList();
+  </script>
+</body>
+</html>
