@@ -64,7 +64,12 @@ function confirmButton(label, confirmLabel, className, action) {
   return button;
 }
 
-/** "2026-12-24" → "12월 24일(목)" */
+/** 300000 → "300,000원" */
+function won(amount) {
+  return `${Number(amount).toLocaleString('ko-KR')}원`;
+}
+
+/** "2026-12-24" → "2026년 12월 24일(목)" */
 function formatDate(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const day = '일월화수목금토'[new Date(y, m - 1, d).getDay()];

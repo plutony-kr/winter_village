@@ -5,10 +5,11 @@
  */
 declare(strict_types=1);
 
+// price는 1박 요금(원). index.html · reserve.html · reviews.html에도 적혀 있다.
 const LODGINGS = [
-    'pension'  => ['name' => '눈 쌓인 산 속 펜션', 'max_guests' => 6],
-    'cabin'    => ['name' => '노을 오두막 스테이', 'max_guests' => 4],
-    'glamping' => ['name' => '숲 글램핑',          'max_guests' => 4],
+    'pension'  => ['name' => '눈 쌓인 산 속 펜션', 'max_guests' => 6, 'price' => 300000],
+    'cabin'    => ['name' => '노을 오두막 스테이', 'max_guests' => 4, 'price' => 200000],
+    'glamping' => ['name' => '숲 글램핑',          'max_guests' => 4, 'price' => 150000],
 ];
 const RETENTION_DAYS = 30; // 퇴실 후 예약자 정보를 지우는 기간
 
@@ -196,6 +197,13 @@ function booking_open(): bool
 function max_guests(string $lodging): int
 {
     return (int) setting('max_guests_' . $lodging, (string) LODGINGS[$lodging]['max_guests']);
+}
+
+/** 숙박 요금 합계: 박 수 × 1박 요금 */
+function total_price(string $lodging, string $checkIn, string $checkOut): int
+{
+    $nights = (new DateTimeImmutable($checkIn))->diff(new DateTimeImmutable($checkOut))->days;
+    return $nights * (LODGINGS[$lodging]['price'] ?? 0);
 }
 
 /** 보관 기간이 지난 예약을 지운다. */

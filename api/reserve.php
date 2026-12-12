@@ -17,7 +17,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     if ($action === 'info') {
         $lodgings = [];
         foreach (LODGINGS as $id => $lodging) {
-            $lodgings[$id] = ['name' => $lodging['name'], 'max_guests' => max_guests($id)];
+            $lodgings[$id] = [
+                'name' => $lodging['name'],
+                'max_guests' => max_guests($id),
+                'price' => $lodging['price'],
+            ];
         }
         ok([
             'lodgings' => $lodgings,
@@ -197,6 +201,7 @@ function present(array $row): array
         'check_in' => $row['check_in'],
         'check_out' => $row['check_out'],
         'guests' => (int) $row['guests'],
+        'total_price' => total_price($row['lodging'], $row['check_in'], $row['check_out']),
         'name' => $row['name'],
         'status' => $row['status'],
         'cancellable' => $row['status'] === 'confirmed' && $row['check_in'] > today(),

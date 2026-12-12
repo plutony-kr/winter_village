@@ -95,7 +95,9 @@
     .photo-glamping img { width: 440%; left: -328.9%; top: -196.5%; }
     .stay-body { padding: 20px 22px 24px; display: flex; flex-direction: column; flex: 1; }
     .stay h3 { font-size: 1.2rem; }
-    .stay p { color: var(--muted); margin: 8px 0 18px; flex: 1; }
+    .stay p { color: var(--muted); margin: 8px 0 12px; flex: 1; }
+    .stay .price { flex: 0; color: var(--ink); font-weight: 800; font-size: 1.1rem; margin: 0 0 8px; }
+    .review-link { display: inline-block; margin-top: 24px; font-weight: 700; color: var(--ember-deep); }
     .more { align-self: flex-start; font-weight: 700; color: var(--ember-deep); text-decoration: none; padding: 6px 0; }
     .more:hover { text-decoration: underline; }
 
@@ -139,6 +141,7 @@
       <nav aria-label="주 메뉴">
         <a href="#stays">숙소</a>
         <a href="reserve.html">예약</a>
+        <a href="reviews.html">후기</a>
         <a href="guestbook.html">방명록</a>
       </nav>
     </div>
@@ -171,6 +174,7 @@
             <div class="stay-body">
               <h3>눈 쌓인 산 속 펜션</h3>
               <p>설산을 마주한 나무 발코니 집. 따뜻한 창가에서 눈 내리는 풍경을 바라봅니다.</p>
+              <p class="price">1박 300,000원</p>
               <a class="more" href="reserve.html?lodging=pension">이 숙소 예약하기 →</a>
             </div>
           </article>
@@ -181,6 +185,7 @@
             <div class="stay-body">
               <h3>노을 오두막 스테이</h3>
               <p>언덕 위 커다란 창이 있는 오두막. 해 질 녘 하늘이 방 안까지 물듭니다.</p>
+              <p class="price">1박 200,000원</p>
               <a class="more" href="reserve.html?lodging=cabin">이 숙소 예약하기 →</a>
             </div>
           </article>
@@ -191,10 +196,12 @@
             <div class="stay-body">
               <h3>숲 글램핑</h3>
               <p>소나무 숲속 전구 불빛 아래의 천막. 눈밭 한가운데서 포근한 밤을 보냅니다.</p>
+              <p class="price">1박 150,000원</p>
               <a class="more" href="reserve.html?lodging=glamping">이 숙소 예약하기 →</a>
             </div>
           </article>
         </div>
+        <a class="review-link" href="reviews.html">숙소 후기 보기 (가상 후기) →</a>
       </div>
     </section>
 

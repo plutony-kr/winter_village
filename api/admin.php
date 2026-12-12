@@ -152,6 +152,7 @@ function list_reservations(): void
     )->fetchAll();
     foreach ($rows as &$row) {
         $row['lodging_name'] = LODGINGS[$row['lodging']]['name'] ?? $row['lodging'];
+        $row['total_price'] = total_price($row['lodging'], $row['check_in'], $row['check_out']);
     }
     unset($row);
     ok(['reservations' => $rows, 'today' => today()]);

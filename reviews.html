@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>후기 · 겨울마을</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filters .btn[aria-pressed="true"] { background: var(--night); color: #fff; border-color: var(--night); }
+    .head { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; margin-bottom: 16px; }
+    .head img { width: 120px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+    .head h2 { margin: 0; }
+    .head a { color: var(--ember-deep); font-weight: 700; }
+    .reviews { display: grid; gap: 14px; grid-template-columns: 1fr; list-style: none; }
+    @media (min-width: 720px) { .reviews { grid-template-columns: repeat(3, 1fr); } }
+    .reviews li { display: flex; flex-direction: column; gap: 8px; }
+    .stars { color: var(--ember-deep); letter-spacing: .1em; }
+    .tag { align-self: flex-start; font-size: .78rem; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: #eeecf3; color: var(--muted); }
+    .reviews p { flex: 1; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">❄ 겨울마을</a>
+      <nav aria-label="주 메뉴">
+        <a href="index.html#stays">숙소</a>
+        <a href="reserve.html">예약</a>
+        <a href="reviews.html" aria-current="page">후기</a>
+        <a href="guestbook.html">방명록</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="banner">
+    <img src="images/village.jpg" alt="노을이 지는 눈 덮인 산속 마을">
+    <div class="wrap">
+      <h1>숙소 후기</h1>
+      <p>겨울마을에서 보내는 하루를 미리 그려 보세요.</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section>
+      <p class="msg"><b>아래 후기는 모두 예시로 만든 가상 후기입니다.</b> 실제 손님이 남긴 글이 아닙니다.</p>
+    </section>
+
+    <section>
+      <div class="filters" role="group" aria-label="숙소별 보기">
+        <button type="button" class="btn btn-line" data-filter="" aria-pressed="true">전체</button>
+        <button type="button" class="btn btn-line" data-filter="pension" aria-pressed="false">산 속 펜션</button>
+        <button type="button" class="btn btn-line" data-filter="cabin" aria-pressed="false">노을 오두막</button>
+        <button type="button" class="btn btn-line" data-filter="glamping" aria-pressed="false">숲 글램핑</button>
+      </div>
+    </section>
+
+    <section data-lodging="pension">
+      <div class="head">
+        <img src="images/room-pension.jpg" alt="벽난로와 설산이 보이는 펜션 거실" loading="lazy">
+        <div>
+          <h2>눈 쌓인 산 속 펜션</h2>
+          <p>1박 300,000원 · <a href="reserve.html?lodging=pension">예약하기</a></p>
+        </div>
+      </div>
+      <ul class="reviews">
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 5점">★★★★★</span>
+          <p>아침에 눈을 뜨니 큰 창 가득 설산이 보였어요. 벽난로 앞에서 마신 차가 오래 기억날 것 같아요.</p>
+          <b>눈꽃산책</b><span class="tag">가상 후기</span>
+        </li>
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 5점">★★★★★</span>
+          <p>가족 여행으로 다녀온 기분을 상상해 봅니다. 거실이 넓어 다 같이 둘러앉아 놀기 좋았어요.</p>
+          <b>네식구네</b><span class="tag">가상 후기</span>
+        </li>
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 4점">★★★★☆</span>
+          <p>경치와 분위기는 최고예요. 눈길을 걸어 올라가야 하니 편한 신발을 챙기세요.</p>
+          <b>설산러버</b><span class="tag">가상 후기</span>
+        </li>
+      </ul>
+    </section>
+
+    <section data-lodging="cabin">
+      <div class="head">
+        <img src="images/room-cabin.jpg" alt="노을이 보이는 오두막 실내" loading="lazy">
+        <div>
+          <h2>노을 오두막 스테이</h2>
+          <p>1박 200,000원 · <a href="reserve.html?lodging=cabin">예약하기</a></p>
+        </div>
+      </div>
+      <ul class="reviews">
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 5점">★★★★★</span>
+          <p>해 질 녘에 하늘이 분홍빛으로 물드는데 말없이 한참 바라봤어요. 이름값을 하는 숙소예요.</p>
+          <b>노을수집가</b><span class="tag">가상 후기</span>
+        </li>
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 5점">★★★★★</span>
+          <p>난로 불빛이랑 담요 덕분에 정말 포근했어요. 둘이 조용히 쉬기에 딱 좋았습니다.</p>
+          <b>겨울연인</b><span class="tag">가상 후기</span>
+        </li>
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 4점">★★★★☆</span>
+          <p>아늑하고 예뻤어요. 아담한 공간이라 인원이 많다면 펜션이 더 편할 것 같아요.</p>
+          <b>주말여행자</b><span class="tag">가상 후기</span>
+        </li>
+      </ul>
+    </section>
+
+    <section data-lodging="glamping">
+      <div class="head">
+        <img src="images/room-glamping.jpg" alt="전구 불빛이 켜진 글램핑 천막 실내" loading="lazy">
+        <div>
+          <h2>숲 글램핑</h2>
+          <p>1박 150,000원 · <a href="reserve.html?lodging=glamping">예약하기</a></p>
+        </div>
+      </div>
+      <ul class="reviews">
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 5점">★★★★★</span>
+          <p>천막 문을 열면 바로 눈 쌓인 소나무 숲이에요. 전구 불빛이 켜지는 밤이 특히 좋았어요.</p>
+          <b>숲속부엉이</b><span class="tag">가상 후기</span>
+        </li>
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 4점">★★★★☆</span>
+          <p>캠핑은 처음인데 침대와 난로가 있어 편했어요. 밖은 추우니 두꺼운 양말을 추천해요.</p>
+          <b>캠핑초보</b><span class="tag">가상 후기</span>
+        </li>
+        <li class="panel">
+          <span class="stars" role="img" aria-label="별점 5점 만점에 5점">★★★★★</span>
+          <p>눈 내리는 소리를 들으며 잠드는 상상, 그대로였어요. 가격도 가장 부담이 적어요.</p>
+          <b>하얀밤</b><span class="tag">가상 후기</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>겨울마을은 가상의 마을이며, 후기도 가상입니다.</span>
+      <a href="admin.html">관리자</a>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-filter]').forEach((button) => button.addEventListener('click', () => {
+      const chosen = button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', b === button));
+      document.querySelectorAll('[data-lodging]').forEach((s) => {
+        s.hidden = chosen !== '' && s.dataset.lodging !== chosen;
+      });
+    }));
+  </script>
+</body>
+</html>

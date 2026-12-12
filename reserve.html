@@ -39,6 +39,7 @@
       <nav aria-label="주 메뉴">
         <a href="index.html#stays">숙소</a>
         <a href="reserve.html" aria-current="page">예약</a>
+        <a href="reviews.html">후기</a>
         <a href="guestbook.html">방명록</a>
       </nav>
     </div>
@@ -64,21 +65,21 @@
             <input type="radio" name="lodging" value="pension" checked>
             <span>
               <img src="images/room-pension.jpg" alt="벽난로와 설산이 보이는 큰 창이 있는 펜션 거실">
-              <b>눈 쌓인 산 속 펜션</b><small>최대 <em data-max="pension">6</em>명</small>
+              <b>눈 쌓인 산 속 펜션</b><small>1박 <em data-price="pension">300,000원</em> · 최대 <em data-max="pension">6</em>명</small>
             </span>
           </label>
           <label class="stay">
             <input type="radio" name="lodging" value="cabin">
             <span>
               <img src="images/room-cabin.jpg" alt="노을이 보이는 창가에 침대와 난로가 있는 오두막 실내">
-              <b>노을 오두막 스테이</b><small>최대 <em data-max="cabin">4</em>명</small>
+              <b>노을 오두막 스테이</b><small>1박 <em data-price="cabin">200,000원</em> · 최대 <em data-max="cabin">4</em>명</small>
             </span>
           </label>
           <label class="stay">
             <input type="radio" name="lodging" value="glamping">
             <span>
               <img src="images/room-glamping.jpg" alt="전구 불빛 아래 침대와 난로가 있는 천막 실내">
-              <b>숲 글램핑</b><small>최대 <em data-max="glamping">4</em>명</small>
+              <b>숲 글램핑</b><small>1박 <em data-price="glamping">150,000원</em> · 최대 <em data-max="glamping">4</em>명</small>
             </span>
           </label>
         </fieldset>
@@ -92,6 +93,7 @@
           <label class="field">입실일<input type="date" id="checkIn" required></label>
           <label class="field">퇴실일<input type="date" id="checkOut" required></label>
         </div>
+        <p id="total" class="msg" aria-live="polite" hidden></p>
         <div class="row">
           <label class="field">인원<select id="guests"></select></label>
           <label class="field">예약자 이름<input type="text" id="name" maxlength="30" autocomplete="name" required></label>
@@ -150,6 +152,7 @@
     const $ = (id) => document.getElementById(id);
     const info = {
       max: { pension: 6, cabin: 4, glamping: 4 },
+      price: { pension: 300000, cabin: 200000, glamping: 150000 },
       names: { pension: '눈 쌓인 산 속 펜션', cabin: '노을 오두막 스테이', glamping: '숲 글램핑' },
       today: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }),
       lastDate: '',
@@ -174,6 +177,18 @@
       $('checkOut').min = addDays(from, 1);
       $('checkOut').max = addDays(from, info.maxNights);
       if ($('checkOut').value && $('checkOut').value <= from) $('checkOut').value = addDays(from, 1);
+      renderTotal();
+    }
+
+    function renderTotal() {
+      const from = $('checkIn').value;
+      const to = $('checkOut').value;
+      const nights = from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) : 0;
+      const price = info.price[selected()];
+      $('total').hidden = !(nights > 0);
+      $('total').textContent = nights > 0
+        ? `${nights}박 × ${won(price)} = ${won(nights * price)} (사이트에서는 결제하지 않습니다)`
+        : '';
     }
 
     let bookedRequest = 0;
@@ -194,6 +209,7 @@
     function chooseLodging() {
       $('banner').src = `images/room-${selected()}.jpg`;
       renderGuests();
+      renderTotal();
       loadBooked();
     }
 
@@ -203,6 +219,8 @@
         for (const [id, lodging] of Object.entries(data.lodgings)) {
           info.max[id] = lodging.max_guests;
           document.querySelector(`[data-max="${id}"]`).textContent = lodging.max_guests;
+          info.price[id] = lodging.price;
+          document.querySelector(`[data-price="${id}"]`).textContent = won(lodging.price);
         }
         info.today = data.today;
         info.lastDate = data.last_date;
@@ -222,6 +240,7 @@
         ['입실', formatDate(r.check_in)],
         ['퇴실', formatDate(r.check_out)],
         ['인원', `${r.guests}명`],
+        ['요금', won(r.total_price)],
         ['예약자', r.name],
       ].flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]);
     }
@@ -313,6 +332,7 @@
 
     document.querySelectorAll('input[name="lodging"]').forEach((r) => r.addEventListener('change', chooseLodging));
     $('checkIn').addEventListener('change', setDateLimits);
+    $('checkOut').addEventListener('change', renderTotal);
 
     // 메인 화면에서 고른 숙소로 시작한다
     const wanted = new URLSearchParams(location.search).get('lodging');

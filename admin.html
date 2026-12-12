@@ -138,7 +138,7 @@
         el('div', { className: 'head' },
           el('strong', { textContent: r.lodging_name }),
           tag(r.status === 'confirmed' ? '확정' : '취소', r.status === 'confirmed')),
-        el('p', { textContent: `${formatDate(r.check_in)} ~ ${formatDate(r.check_out)} · ${r.guests}명` }),
+        el('p', { textContent: `${formatDate(r.check_in)} ~ ${formatDate(r.check_out)} · ${r.guests}명 · ${won(r.total_price)}` }),
         el('p', {},
           `${r.name} · `,
           el('a', { href: `tel:${r.phone}`, textContent: r.phone }),
