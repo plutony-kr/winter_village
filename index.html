@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>겨울마을</title>
+  <meta name="description" content="눈 내리는 가상의 산속 마을. 숙소를 예약하고 방명록을 남겨 보세요.">
+  <style>
+    :root {
+      --night: #231d42;
+      --night-soft: #3a3163;
+      --snow: #fbf8f7;
+      --ink: #2b2745;
+      --muted: #6b6685;
+      --ember: #f29a52;
+      --ember-deep: #a94a14;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      background: var(--snow);
+      color: var(--ink);
+      line-height: 1.7;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
+    .wrap { width: min(1120px, 100% - 32px); margin: 0 auto; }
+
+    header { position: absolute; inset: 0 0 auto 0; z-index: 2; color: #fff; }
+    header .wrap {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 4px 16px; padding: 14px 0;
+    }
+    .logo { font-size: 1.2rem; font-weight: 800; text-decoration: none; }
+    nav { display: flex; gap: 4px; }
+    nav a { text-decoration: none; padding: 8px 10px; border-radius: 8px; font-size: .95rem; }
+    nav a:hover { background: rgba(255,255,255,.15); }
+
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: max(560px, 88vh);
+      display: flex; align-items: flex-end;
+      color: #fff; background: var(--night);
+    }
+    .hero > img {
+      position: absolute; inset: 0; z-index: -3;
+      width: 100%; height: 100%; object-fit: cover; object-position: center;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; z-index: -2;
+      background: linear-gradient(to bottom,
+        rgba(35,29,66,.65) 0%, rgba(35,29,66,0) 24%,
+        rgba(35,29,66,0) 42%, rgba(35,29,66,.88) 100%);
+    }
+    .hero .wrap { padding: 120px 0 56px; text-shadow: 0 2px 12px rgba(20,15,45,.6); }
+    .hero h1 { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1.15; letter-spacing: -.02em; }
+    .hero p { font-size: clamp(1rem, 2.6vw, 1.3rem); margin-top: 12px; max-width: 34em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 700;
+      padding: 13px 26px; border-radius: 999px; text-shadow: none;
+      border: 2px solid transparent;
+    }
+    .btn-primary { background: var(--ember); color: var(--night); }
+    .btn-primary:hover { background: #ffb272; }
+    .btn-ghost { border-color: rgba(255,255,255,.8); color: #fff; background: rgba(35,29,66,.35); }
+    .btn-ghost:hover { background: rgba(255,255,255,.2); }
+
+    .snow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+    .snow i {
+      position: absolute; top: -10px; border-radius: 50%; background: #fff;
+      animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translate(30px, 105vh); } }
+
+    section { padding: 72px 0; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.3; }
+    .lead { color: var(--muted); margin-top: 8px; }
+
+    .stays { display: grid; gap: 24px; margin-top: 32px; grid-template-columns: 1fr; }
+    .stay {
+      background: var(--card); border-radius: 18px; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 10px 30px rgba(35,29,66,.1);
+    }
+    .photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--night-soft); }
+    .photo img { position: absolute; max-width: none; height: auto; }
+    /* 전경 그림(1672px 폭)에서 각 숙소 부분을 확대해 보여 준다 */
+    .photo-pension img { width: 321.5%; left: 0; top: -51.3%; }
+    .photo-cabin img { width: 464.4%; left: -308.3%; top: -88.9%; }
+    .photo-glamping img { width: 440%; left: -328.9%; top: -196.5%; }
+    .stay-body { padding: 20px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+    .stay h3 { font-size: 1.2rem; }
+    .stay p { color: var(--muted); margin: 8px 0 18px; flex: 1; }
+    .more { align-self: flex-start; font-weight: 700; color: var(--ember-deep); text-decoration: none; padding: 6px 0; }
+    .more:hover { text-decoration: underline; }
+
+    .winter { background: var(--night); color: #fff; }
+    .winter .wrap { display: grid; gap: 32px; grid-template-columns: 1fr; align-items: center; }
+    .winter .lead { color: #cfc9ea; }
+    .winter .btn { margin-top: 24px; }
+    .chat { display: flex; flex-direction: column; gap: 12px; }
+    .bubble { max-width: 85%; padding: 13px 18px; border-radius: 18px; }
+    .bubble b { display: block; font-size: .82rem; opacity: .75; }
+    .guest { align-self: flex-end; background: var(--night-soft); border-bottom-right-radius: 4px; }
+    .host { align-self: flex-start; background: var(--snow); color: var(--ink); border-bottom-left-radius: 4px; }
+    .note { font-size: .85rem; color: #cfc9ea; }
+
+    .check .wrap {
+      display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between;
+    }
+    .check .btn { background: var(--night); color: #fff; }
+    .check .btn:hover { background: var(--night-soft); }
+
+    footer { border-top: 1px solid #e6e1ee; padding: 28px 0; color: var(--muted); font-size: .9rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+
+    @media (min-width: 720px) {
+      .stays { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    }
+    @media (min-width: 900px) {
+      .stays { gap: 24px; }
+      .winter .wrap { grid-template-columns: 1fr 1fr; gap: 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .snow { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="index.html">❄ 겨울마을</a>
+      <nav aria-label="주 메뉴">
+        <a href="#stays">숙소</a>
+        <a href="reserve.html">예약</a>
+        <a href="guestbook.html">방명록</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <img src="images/village.jpg" width="1672" height="941"
+           alt="노을이 지는 눈 덮인 산속 마을. 펜션, 언덕 위 오두막, 숲속 천막에 불이 켜져 있다.">
+      <div class="snow" aria-hidden="true"></div>
+      <div class="wrap">
+        <h1>겨울마을</h1>
+        <p>눈이 소복이 쌓인 산속, 노을이 내리면 창마다 불이 켜집니다. 회원가입 없이 머물 곳을 골라 보세요.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="reserve.html">숙소 예약하기</a>
+          <a class="btn btn-ghost" href="guestbook.html">방명록 남기기</a>
+        </div>
+      </div>
+    </div>
+
+    <section id="stays">
+      <div class="wrap">
+        <h2>머물 곳</h2>
+        <p class="lead">마을에는 세 곳의 숙소가 있습니다.</p>
+        <div class="stays">
+          <article class="stay">
+            <div class="photo photo-pension">
+              <img src="images/village.jpg" alt="눈 덮인 지붕과 나무 발코니가 있는 3층 펜션" loading="lazy">
+            </div>
+            <div class="stay-body">
+              <h3>눈 쌓인 산 속 펜션</h3>
+              <p>설산을 마주한 나무 발코니 집. 따뜻한 창가에서 눈 내리는 풍경을 바라봅니다.</p>
+              <a class="more" href="reserve.html?lodging=pension">이 숙소 예약하기 →</a>
+            </div>
+          </article>
+          <article class="stay">
+            <div class="photo photo-cabin">
+              <img src="images/village.jpg" alt="언덕 위에 큰 유리창이 있는 오두막" loading="lazy">
+            </div>
+            <div class="stay-body">
+              <h3>노을 오두막 스테이</h3>
+              <p>언덕 위 커다란 창이 있는 오두막. 해 질 녘 하늘이 방 안까지 물듭니다.</p>
+              <a class="more" href="reserve.html?lodging=cabin">이 숙소 예약하기 →</a>
+            </div>
+          </article>
+          <article class="stay">
+            <div class="photo photo-glamping">
+              <img src="images/village.jpg" alt="전구 불빛 아래 눈밭에 세운 글램핑 천막" loading="lazy">
+            </div>
+            <div class="stay-body">
+              <h3>숲 글램핑</h3>
+              <p>소나무 숲속 전구 불빛 아래의 천막. 눈밭 한가운데서 포근한 밤을 보냅니다.</p>
+              <a class="more" href="reserve.html?lodging=glamping">이 숙소 예약하기 →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="winter">
+      <div class="wrap">
+        <div>
+          <h2>AI 안내원 윈터</h2>
+          <p class="lead">방명록에 글을 남기면 마을 안내원 윈터가 답글을 달아 드립니다. 여행 전에 설레는 마음이나 궁금한 점을 적어 보세요.</p>
+          <a class="btn btn-primary" href="guestbook.html">방명록 가기</a>
+        </div>
+        <div class="chat">
+          <div class="bubble guest"><b>손님</b>눈 오는 날 산책하기 좋을까요?</div>
+          <div class="bubble host"><b>윈터</b>그럼요! 개울 위 나무다리까지 걸어 보세요. 가로등 불빛이 켜지면 더 예쁘답니다.</div>
+          <p class="note">위 대화는 예시입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="check">
+      <div class="wrap">
+        <div>
+          <h2>이미 예약하셨나요?</h2>
+          <p class="lead">예약번호와 휴대폰 번호로 확인하고 취소할 수 있습니다.</p>
+        </div>
+        <a class="btn" href="reserve.html#check">예약 확인·취소</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>겨울마을은 가상의 마을입니다.</span>
+      <a href="admin.html">관리자</a>
+    </div>
+  </footer>
+
+  <script>
+    // 첫 화면에 내리는 눈
+    (function () {
+      var box = document.querySelector('.snow');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var count = window.innerWidth < 640 ? 30 : 60;
+      for (var i = 0; i < count; i++) {
+        var flake = document.createElement('i');
+        var size = 2 + Math.random() * 4;
+        flake.style.width = flake.style.height = size + 'px';
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.opacity = 0.35 + Math.random() * 0.55;
+        flake.style.animationDuration = 8 + Math.random() * 10 + 's';
+        flake.style.animationDelay = -Math.random() * 18 + 's';
+        box.appendChild(flake);
+      }
+    })();
+  </script>
+</body>
+</html>
