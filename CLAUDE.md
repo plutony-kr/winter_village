@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-요구사항은 `PRD.md`가 기준입니다. 화면 4개와 API 3개를 만들었습니다. **PHP는 아직 한 번도 실행하지 않았습니다**(배포 전).
+요구사항은 `PRD.md`가 기준입니다. 화면 4개와 API 3개를 만들어 Cafe24 AI Space에 배포했습니다(PHP + PostgreSQL, GitHub 소스). 주소와 프로젝트 ID는 계정 아이디가 들어 있어 저장소에 적지 않습니다(`list_my_projects`로 확인). 다시 배포하려면 `main`에 푸시한 뒤 Cafe24의 `external_repo` `repo_update`를 씁니다. 저장소의 모든 파일(문서·원본 그림 포함)이 웹에 공개됩니다.
 
 ## 구조와 실행
 
